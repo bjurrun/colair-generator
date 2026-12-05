@@ -64,6 +64,7 @@
   --m-ui: .32s cubic-bezier(.2, .8, .2, 1);
   --m-color: .35s ease-in-out;
   --m-list: .36s cubic-bezier(.2, .8, .2, 1);
+  --m-draw: 1.2s cubic-bezier(.2, .8, .2, 1);   /* een lijn die zich tekent: de roadmap (S-089) */
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --paper: #0D0D0E; --surface: #18181A; --ink: #F3F2EE; --ink-2: rgba(243, 242, 238, .60); --line: rgba(243, 242, 238, .12);
