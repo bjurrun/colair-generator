@@ -2,11 +2,12 @@
 // gemaakt door tools/parity/make.sh). Elke uitkomst moet precies gelijk zijn: dezelfde seed, dezelfde kleuren.
 import { describe, expect, it } from 'vitest';
 import fx from './fixtures/parity.json';
+import recounts from './fixtures/recount.json';
 import { angleOfHue, hexFromHSL, hexFromHSV, hsl, hsv, hueAtAngle, isLight, lightness, OKLab, saturation, withLightness, withSaturation } from '../src/kit/color';
 import { closestHarmony, type Harmony } from '../src/kit/harmony';
 import { fittedRotation, SeededGenerator, startingFrom, suggest, unit, type Slot } from '../src/kit/engine';
 import { code, hexFrom, NOTATIONS } from '../src/kit/notation';
-import { cluster, pixelsOf, wheelOrder } from '../src/kit/imageColors';
+import { cluster, pixelsOf, recount, Sampler, wheelOrder, type Sample } from '../src/kit/imageColors';
 import { encode, decode, makeFile } from '../src/kit/paletteFile';
 import { ALL, colorName } from '../src/kit/colorNames';
 import { shifted, shiftedPalette } from '../src/kit/colorTemperature';
@@ -92,6 +93,58 @@ describe('uit afbeelding', () => {
     for (const w of fx.wheel as { in: string[]; out: string[] }[]) {
       expect(wheelOrder(w.in.map((hex) => ({ hex, x: 0, y: 0, share: 0 }))).map((s) => s.hex)).toEqual(w.out);
     }
+  });
+});
+
+describe('− en + in uit afbeelding (S-039)', () => {
+  /** Het verzonnen beeld van CoreCase.picture in de app. */
+  const width = 64, height = 48;
+  function picture(hexes: string[]) {
+    const colors = hexes.map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)));
+    const data = new Uint8ClampedArray(width * height * 4);
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      let color = colors[0], light = (x + y) / 4;
+      colors.forEach((patch, i) => {
+        if (!i) return;
+        const size = 18 - 2 * i, left = (i * 11) % (width - size), top = (i * 17) % (height - size);
+        if (x >= left && x < left + size && y >= top && y < top + size) { color = patch; light = 0; }
+      });
+      data.set([...color.map((c) => Math.trunc(Math.min(255, c + light))), 255], (y * width + x) * 4);
+    }
+    return data;
+  }
+  /** De Sampler zonder canvas: het beeld is kleiner dan zijn kopie van 512. */
+  const samplerOf = (data: Uint8ClampedArray): Sampler => Object.assign(Object.create(Sampler.prototype), { w: width, h: height, data });
+  const moved = (s: Sample, x: number, y: number, data: Uint8ClampedArray): Sample => ({ ...s, x, y, hex: samplerOf(data).hexAt(x, y), isMoved: true });
+  const melkmeisje = ['#D9D2BF', '#DECA7B', '#C4B596', '#948064', '#684730', '#123565', '#3B291A'];
+
+  it(`${recounts.length} gevallen zijn gelijk aan de app`, () => {
+    for (const c of recounts) {
+      const data = picture(c.hexes), px = pixelsOf(data, width, height);
+      let samples = recount([], c.count, px);
+      samples[0] = moved(samples[0], 0.9, 0.9, data);
+      const got = c.values.map((n) => {
+        samples = recount(samples, Number(n), px);
+        return samples.map((s) => s.hex + (s.isMoved ? '*' : '')).join(' ');
+      });
+      expect(got, c.hexes.join(' ')).toEqual(c.expect);
+    }
+  });
+  it('+ laat elke cirkel staan, en + en dan − verandert niets', () => {
+    const data = picture(melkmeisje), px = pixelsOf(data, width, height), samples = recount([], 5, px);
+    samples[1] = moved(samples[1], 0.1, 0.05, data);
+    samples[3] = moved(samples[3], 0.8, 0.45, data);
+    const more = recount(samples, 7, px);
+    expect(more).toHaveLength(7);
+    expect(more.filter((s) => !s.added)).toEqual(samples);
+    expect(recount(more, 5, px)).toEqual(samples);
+    expect(recount(samples, 3, px).filter((s) => s.isMoved)).toEqual([samples[1], samples[3]]);
+  });
+  it('staan alle cirkels zelf gezet, dan haalt − er toch één weg', () => {
+    const data = picture(melkmeisje), px = pixelsOf(data, width, height);
+    const samples = recount([], 5, px).map((s) => ({ ...s, isMoved: true })), less = recount(samples, 4, px);
+    expect(less).toHaveLength(4);
+    expect(samples.filter((s) => less.includes(s))).toEqual(less);
   });
 });
 

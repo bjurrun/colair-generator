@@ -74,12 +74,16 @@ isLight('#F3DE97');                                    // true: put dark text on
 ### From a picture (browser)
 
 ```ts
-import { extract, Sampler } from 'colair-generator/engine';
+import { extract, recount, Sampler, smallPixels } from 'colair-generator/engine';
 
 const bitmap = await createImageBitmap(file);   // a File from <input type="file"> or a drop
 const samples = extract(bitmap, 5);             // 3 to 8: [{ hex, x, y, share }, …], warm to cool
 const sampler = new Sampler(bitmap);
 sampler.hexAt(0.5, 0.5);                        // the colour in the middle, for a marker you drag
+
+// Another number of colours; a marker with isMoved stays where it is.
+samples[0] = { ...samples[0], x: 0.5, y: 0.5, hex: sampler.hexAt(0.5, 0.5), isMoved: true };
+const six = recount(samples, 6, smallPixels(bitmap));
 ```
 
 `extract` needs `OffscreenCanvas` (every current browser). On a server, decode the picture yourself and call `cluster(pixelsOf(rgba, width, height), count)`.

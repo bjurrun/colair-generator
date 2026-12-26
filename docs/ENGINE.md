@@ -85,7 +85,9 @@ Lightness stays the same. A colour that falls outside sRGB loses chroma until it
 4. **Place the marker** on the pixel nearest the middle of the area of that colour, among the pixels that match it best.
 5. **Order** round the wheel: the order with the smallest steps between neighbours (hue counts heavily, lightness a little), then warm side first (`wheelOrder`).
 
-`cluster(pixels, count)` is steps 2 to 5, if you have pixels already (on a server, say). `Sampler` reads the colour under a point for a marker that is dragged: an average of 5 × 5 pixels on a 512-pixel copy.
+`recount(samples, count, pixels)` changes the number of colours and keeps what the person chose: every marker keeps its place, colour and order. More colours: it looks for the ones still missing, with the same choice as step 3 but away from the colours there are, and puts each where it fits best between its neighbours on the wheel. Fewer: first a marker nobody moved (`isMoved`), the last one added before the others (`added`), so + and then − changes nothing; of the rest, the colour most like another. A moved marker only goes when there is no other left. `pixels` comes from `smallPixels(image)`, or from `pixelsOf` without a canvas. Without samples it is the first look, like `extract`.
+
+`cluster(pixels, count)` is steps 2 to 5, if you have pixels already (on a server, say); with a third argument it finds `count` colours that differ from those. `Sampler` reads the colour under a point for a marker that is dragged: an average of 5 × 5 pixels on a 512-pixel copy.
 
 ## Text, links and files
 

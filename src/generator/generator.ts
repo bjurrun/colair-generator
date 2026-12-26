@@ -8,7 +8,7 @@ import { addColor, defaultSettings, firstPalette, randomGenerator, startingFrom,
 import { fields as notationFields, hexFrom, values as notationValues, type Notation } from '../kit/notation';
 import { makeFile } from '../kit/paletteFile';
 import { EXTENSION, fileData, type FileFormat } from '../kit/swatchFiles';
-import { extract, Sampler, type Sample } from '../kit/imageColors';
+import { recount, Sampler, smallPixels, type Pixel, type Sample } from '../kit/imageColors';
 import { fromSearch, toSearch } from '../kit/link';
 import { colorName } from '../kit/colorNames';
 import { shiftedPalette } from '../kit/colorTemperature';
@@ -687,7 +687,7 @@ $('#startMake').addEventListener('click', () => {
 
 // ---------- Uit afbeelding (S-037, S-038): de foto blijft in de browser ----------
 const dlgFoto = $<HTMLDialogElement>('#dlgFoto');
-let photo: { bitmap: ImageBitmap; sampler: Sampler; samples: Sample[]; count: number; name: string } | null = null;
+let photo: { bitmap: ImageBitmap; sampler: Sampler; pixels: Pixel[]; samples: Sample[]; count: number; name: string } | null = null;
 $<HTMLInputElement>('#photoInput').addEventListener('change', (e) => {
   const file = (e.target as HTMLInputElement).files?.[0];
   (e.target as HTMLInputElement).value = '';
@@ -697,12 +697,12 @@ $<HTMLInputElement>('#photoInput').addEventListener('change', (e) => {
 async function openPhoto(file: Blob, name = '') {
   let bitmap: ImageBitmap;
   try { bitmap = await createImageBitmap(file); } catch { return; }
-  photo = { bitmap, sampler: new Sampler(bitmap), samples: [], count: photo?.count ?? 5, name };
+  photo = { bitmap, sampler: new Sampler(bitmap), pixels: smallPixels(bitmap), samples: [], count: photo?.count ?? 5, name };
   const img = $<HTMLImageElement>('#photoImg');
   if (img.src) URL.revokeObjectURL(img.src);
   img.src = URL.createObjectURL(file);
   await img.decode().catch(() => {});
-  extractPhoto();
+  recountPhoto();
   if (!dlgFoto.open) openSheet(dlgFoto);
   requestAnimationFrame(paintPhoto);
 }
@@ -723,7 +723,8 @@ $$<HTMLElement>('[data-voorbeeld]').forEach((b) => b.addEventListener('click', a
   const r = await fetch(b.dataset.voorbeeld!).catch(() => null);
   if (r?.ok) openPhoto(await r.blob(), b.dataset.naam);
 }));
-function extractPhoto() { if (photo) photo.samples = extract(photo.bitmap, photo.count); paintPhoto(); }
+/** De eerste blik, en daarna − en +: de cirkels die er staan blijven, er komt of gaat alleen een kleur (S-039). */
+function recountPhoto() { if (photo) photo.samples = recount(photo.samples, photo.count, photo.pixels); paintPhoto(); }
 function paintPhoto() {
   if (!photo) return;
   // De markers over het deel van het vak waar de foto echt staat (object-fit: contain).
@@ -731,7 +732,8 @@ function paintPhoto() {
   let w = box.width, h = box.width / ar;
   if (h > box.height) { h = box.height; w = h * ar; }
   const m = $('#markers');
-  Object.assign(m.style, { left: `${(box.width - w) / 2}px`, top: `${(box.height - h) / 2}px`, width: `${w}px`, height: `${h}px`, inset: 'auto' });
+  // inset eerst: het is een verkorting die left en top anders weer op auto zet (dan zakken de markers onder de foto).
+  Object.assign(m.style, { inset: 'auto', left: `${(box.width - w) / 2}px`, top: `${(box.height - h) / 2}px`, width: `${w}px`, height: `${h}px` });
   m.innerHTML = photo.samples.map((s, i) => `<button type="button" data-m="${i}" style="left:${s.x * 100}%;top:${s.y * 100}%;--c:${s.hex}" aria-label="${s.hex}"></button>`).join('');
   $('#photoStrip').innerHTML = photo.samples.map((s) => `<i style="background:${s.hex}"></i>`).join('');
   $('#photoCount').textContent = String(photo.count);
@@ -745,7 +747,7 @@ $('#markers').addEventListener('pointerdown', (e) => {
     const r = m.getBoundingClientRect();
     const x = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)), y = Math.min(1, Math.max(0, (ev.clientY - r.top) / r.height));
     const hex = photo!.sampler.hexAt(x, y);
-    photo!.samples[i] = { ...photo!.samples[i], x, y, hex };
+    photo!.samples[i] = { ...photo!.samples[i], x, y, hex, isMoved: true };
     b.style.left = `${x * 100}%`; b.style.top = `${y * 100}%`; b.style.setProperty('--c', hex);
     ($('#photoStrip').children[i] as HTMLElement).style.background = hex;
   };
@@ -755,7 +757,7 @@ $('#markers').addEventListener('pointerdown', (e) => {
 dlgFoto.querySelectorAll<HTMLElement>('[data-step]').forEach((b) => b.addEventListener('click', () => {
   if (!photo) return;
   photo.count = Math.min(8, Math.max(3, photo.count + Number(b.dataset.step)));
-  extractPhoto();
+  recountPhoto();
 }));
 $('#photoOther').addEventListener('click', () => $<HTMLInputElement>('#photoInput').click());
 $('#photoUse').addEventListener('click', () => {

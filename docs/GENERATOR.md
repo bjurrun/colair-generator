@@ -38,7 +38,7 @@ A locked colour shakes when you try to change it. Every change is one step for U
 
 **Start from** has two tabs:
 
-- **Picture**: drop or choose a photo. The sheet From image shows it with a ring on every colour the engine found; drag a ring to take the colour under it, choose 3 to 8 colours, and Use palette puts them on the palette with the harmony that fits best. The photo stays in the browser.
+- **Picture**: drop or choose a photo. The sheet From image shows it with a ring on every colour the engine found; drag a ring to take the colour under it, choose 3 to 8 colours (− and + take away or add one colour, and the rings you dragged stay), and Use palette puts them on the palette with the harmony that fits best. The photo stays in the browser.
 - **Colour**: pick a start colour on the wheel, a harmony and a number; the example changes as you go, with its own Undo and Generate. Make palette puts it on the palette.
 
 **Export** names the palette and offers a PNG (With name and codes, or Just the colours; 1080 × 1350 at 2×, as the app draws them), a file for Procreate, Adobe or Colair, the hex codes, or a link. On a phone the PNG and the files go to the share sheet.
