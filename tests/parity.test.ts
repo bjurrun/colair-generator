@@ -1,4 +1,4 @@
-// De rekenregels van de site (src/kit/) tegen de echte ColairKit-code van de app (tests/fixtures/parity.json,
+// De rekenregels van de site (src/kit/) tegen de echte ColairCore-code van de app (tests/fixtures/parity.json,
 // gemaakt door tools/parity/make.sh). Elke uitkomst moet precies gelijk zijn: dezelfde seed, dezelfde kleuren.
 import { describe, expect, it } from 'vitest';
 import fx from './fixtures/parity.json';
@@ -11,7 +11,7 @@ import { cluster, pixelsOf, recount, Sampler, wheelOrder, type Sample } from '..
 import { encode, decode, makeFile } from '../src/kit/paletteFile';
 import { ALL, colorName } from '../src/kit/colorNames';
 import { shifted, shiftedPalette } from '../src/kit/colorTemperature';
-import { ase, crc32, fileData, g17, procreate, procreateJSON, EXTENSION, FORMATS } from '../src/kit/swatchFiles';
+import { ase, crc32, fileData, procreate, procreateJSON, shortest, EXTENSION, FORMATS } from '../src/kit/swatchFiles';
 
 const close = (a: number, b: number, eps = 1e-9) => expect(Math.abs(a - b)).toBeLessThan(eps);
 
@@ -194,8 +194,11 @@ describe('bestanden voor apps (S-076)', () => {
     expect(FORMATS).toEqual(['procreate', 'adobe', 'colair']);
     expect(FORMATS.map((f) => EXTENSION[f])).toEqual(['swatches', 'ase', 'json']);
   });
-  it('CRC-32 en %.17g', () => {
+  it('CRC-32', () => {
     expect(crc32(new TextEncoder().encode('123456789'))).toBe(0xCBF43926);
-    expect([1, 0.5, 0.695, 0.1, 1e-5].map(g17)).toEqual(['1', '0.5', '0.69499999999999995', '0.10000000000000001', '1.0000000000000001e-05']);
+  });
+  it('getallen zoals JSONEncoder in de app', () => {
+    expect((fx.jsonNumbers as { value: number; text: string }[]).map((n) => shortest(n.value))).toEqual(fx.jsonNumbers.map((n) => n.text));
+    expect([0, 1, 0.0001, 1e-5].map(shortest)).toEqual(['0', '1', '0.0001', '1e-05']);
   });
 });

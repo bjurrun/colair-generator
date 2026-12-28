@@ -1,5 +1,5 @@
 // De hele engine in één import (colair-generator/engine). Alleen doorverwijzingen; de regels staan in de modules,
-// elk een vertaling van ColairKit in de app (zie de kop van elk bestand en tests/parity.test.ts).
+// elk een vertaling van ColairCore in de app (zie de kop van elk bestand en tests/parity.test.ts).
 export * from './color';
 export * from './harmony';
 export * from './engine';

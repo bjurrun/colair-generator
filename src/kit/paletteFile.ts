@@ -1,4 +1,4 @@
-// Het bestand dat de app opent (S-034, S-035): ColairKit/Trends.swift, PaletteFile. JSON met gesorteerde sleutels en
+// Het bestand dat de app opent (S-034, S-035): ColairCore/PaletteFile.swift. JSON met gesorteerde sleutels en
 // inspringing zoals Swift's JSONEncoder met .prettyPrinted en .sortedKeys.
 import { normalizedHex } from './color';
 import { HARMONIES, type Harmony } from './harmony';

@@ -1,4 +1,4 @@
-// ColorMath, HSL, HSV, ColorWheel en OKLab: een-op-een uit ColairKit (Sources/ColairKit/ColorMath.swift, OKLab.swift).
+// ColorMath, HSL, HSV, ColorWheel en OKLab: een-op-een uit ColairCore (Sources/ColairCore/ColorMath.swift, OKLab.swift).
 // Dezelfde formules en dezelfde afronding als Swift, zodat de site dezelfde kleuren geeft als de app.
 // Getest tegen uitkomsten van de Swift-code zelf: tests/parity.test.ts.
 

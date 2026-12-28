@@ -1,5 +1,5 @@
 // De generator: de editor van de app Colair in de browser, met Begin vanuit (Afbeelding, Kleur). Rekenregels uit
-// src/kit/ (gelijk aan ColairKit, npm test); opmaak in Generator.astro; teksten uit <script id="maakTekst">.
+// src/kit/ (gelijk aan ColairCore, npm test); opmaak in Generator.astro; teksten uit <script id="maakTekst">.
 // Niets wordt bewaard: bewaren is de app. Gaat 1-op-1 mee naar de repo colair-generator (tools/generator-export.mjs);
 // wat alleen de site heeft (Inspiratie) haakt in via de export onderaan, zie src/scripts/maak.ts.
 import { hexFromHSV, hsv as toHSV, isLight, lightness, normalizedHex, saturation, withLightness, withSaturation, wrap, type HSV } from '../kit/color';

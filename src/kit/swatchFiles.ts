@@ -1,4 +1,4 @@
-// Bestanden voor andere apps (S-076): ColairKit/SwatchFiles.swift, regel voor regel. Procreate (.swatches) en
+// Bestanden voor andere apps (S-076): ColairCore/SwatchFiles.swift, regel voor regel. Procreate (.swatches) en
 // Adobe Swatch Exchange (.ase, Photoshop, Illustrator, InDesign, Affinity). Byte voor byte gelijk aan de app (npm test).
 import { colorName } from './colorNames';
 import { hsv, rgb } from './color';
@@ -26,26 +26,20 @@ export function procreate(file: PaletteFile): Uint8Array<ArrayBuffer> {
   return zipStored([['Swatches.json', new TextEncoder().encode(procreateJSON(file))]]);
 }
 
-/** Zoals JSONSerialization met .sortedKeys: geen spaties, een / als \/, en getallen als %.17g. */
+/** Zoals JSONEncoder met .sortedKeys: geen spaties, een / als \/, en getallen in de kortste notatie. */
 export function procreateJSON(file: PaletteFile): string {
   const swatches = file.colors.slice(0, PROCREATE_LIMIT).map((c) => {
     const v = hsv(c.hex);
-    return `{"alpha":1,"brightness":${g17(v.value)},"colorSpace":0,"hue":${g17(v.hue / 360)},"saturation":${g17(v.saturation)}}`;
+    return `{"alpha":1,"brightness":${shortest(v.value)},"colorSpace":0,"hue":${shortest(v.hue / 360)},"saturation":${shortest(v.saturation)}}`;
   });
   return `[{"name":${JSON.stringify(file.name).replace(/\//g, '\\/')},"swatches":[${swatches.join(',')}]}]`;
 }
 
-/** Een getal zoals C's %.17g, wat JSONSerialization schrijft (0.78431372549019607, niet 0.7843137254901961). */
-export function g17(x: number): string {
-  if (x === 0) return '0';
-  const exp = Math.floor(Math.log10(Math.abs(x)));
-  const strip = (s: string) => s.includes('.') ? s.replace(/0+$/, '').replace(/\.$/, '') : s;
-  if (exp < -4 || exp >= 17) {
-    const [m, e] = x.toExponential(16).split('e');
-    const n = Number(e);
-    return `${strip(m)}e${n < 0 ? '-' : '+'}${String(Math.abs(n)).padStart(2, '0')}`;
-  }
-  return strip(x.toPrecision(17));
+/** Een getal zoals Swift's JSONEncoder: de kortste notatie (0.7843137254901961), en onder 0.0001 met een exponent van
+ *  minstens twee cijfers (1e-05, waar JavaScript 0.00001 schrijft). Voor 0 tot en met 1; verder komt een staal niet. */
+export function shortest(x: number): string {
+  if (x === 0 || x >= 1e-4) return String(x);
+  return x.toExponential().replace(/e-(\d)$/, 'e-0$1');
 }
 
 // ---------- Adobe Swatch Exchange ----------

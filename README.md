@@ -23,7 +23,7 @@ The colour palette engine of [Colair](https://colair.app), the palette app for p
   </picture>
 </p>
 
-The engine is a line-by-line translation of ColairKit, the Swift package inside the app. The same seed gives the same colours as the app; `tests/parity.test.ts` checks 480 palettes, colours, notations, picture palettes and files against outcomes of the Swift code.
+The engine is a line-by-line translation of ColairCore, the Swift package inside the app. The same seed gives the same colours as the app; `tests/parity.test.ts` checks 480 palettes, colours, notations, picture palettes and files against outcomes of the Swift code.
 
 ## A palette in five lines
 

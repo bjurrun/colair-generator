@@ -1,4 +1,4 @@
-// Uit afbeelding (S-038, S-111): de kleuren van een foto in OKLab, uit ColairKit/ImageColors.swift.
+// Uit afbeelding (S-038, S-111): de kleuren van een foto in OKLab, uit ColairCore/ImageColors.swift.
 // De foto blijft in de browser: hij wordt nergens heen gestuurd.
 import { hexFromRGB, OKLab, round } from './color';
 

@@ -1,6 +1,6 @@
 # How the engine works
 
-The engine (`src/kit/`) is the colour logic of the Colair app, translated line by line from its Swift package ColairKit. It is deterministic: give it the same input and the same seed, and it gives the same colours as the app, to the last digit. That is what `tests/parity.test.ts` checks.
+The engine (`src/kit/`) is the colour logic of the Colair app, translated line by line from its Swift package ColairCore. It is deterministic: give it the same input and the same seed, and it gives the same colours as the app, to the last digit. That is what `tests/parity.test.ts` checks.
 
 Colours go in and out as hex strings: `'#C8553D'`. Everything that accepts a colour also accepts `'c8553d'` or `'#c53'`; everything that returns one returns six upper-case digits with a `#`.
 

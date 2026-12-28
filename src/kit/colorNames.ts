@@ -1,4 +1,4 @@
-// ColorNames: een-op-een uit ColairKit (Sources/ColairKit/ColorNames.swift, S-113). De eigen namen van Colair, in het
+// ColorNames: een-op-een uit ColairCore (Sources/ColairCore/ColorNames.swift, S-113). De eigen namen van Colair, in het
 // Engels in elke taal (docs/DECISIONS.md van de app, 21 november 2026). Elke kleur krijgt de naam van de dichtstbijzijnde
 // kleur in de lijst, gemeten in OKLab. Verander hier niets zonder de app: de lijst en de regel komen daarvandaan
 // (npm test, tools/parity).

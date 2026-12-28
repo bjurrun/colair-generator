@@ -1,4 +1,4 @@
-// De acht harmonieën en welke het best bij kleuren past: uit ColairKit (Harmony.swift, HarmonyMatch.swift).
+// De acht harmonieën en welke het best bij kleuren past: uit ColairCore (Harmony.swift, HarmonyMatch.swift).
 // De namen en omschrijvingen zijn tekst en staan in de content (Keystatic), per taal.
 import { angleOfHue, hsl, hueDistance, type ColorWheel } from './color';
 

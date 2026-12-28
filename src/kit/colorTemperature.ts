@@ -1,4 +1,4 @@
-// ColorTemperature: een-op-een uit ColairKit (Sources/ColairKit/ColorTemperature.swift, S-112). Het hele palet een stap
+// ColorTemperature: een-op-een uit ColairCore (Sources/ColairCore/ColorTemperature.swift, S-112). Het hele palet een stap
 // warmer of koeler, zoals een schilder een vleugje oker of blauw toevoegt. In OKLab:
 // 1. De tint draait TURN graden naar de warme pool (WARM_HUE, oranje), nooit eraan voorbij.
 // 2. Daarna schuiven a en b een beetje (TINT) naar de pool; dat geeft grijs een temperatuur en vervaagt naar zwart en

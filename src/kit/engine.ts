@@ -1,4 +1,4 @@
-// De SuggestionEngine van de app (Sources/ColairKit/SuggestionEngine.swift), regel voor regel. Met dezelfde
+// De SuggestionEngine van de app (Sources/ColairCore/SuggestionEngine.swift), regel voor regel. Met dezelfde
 // SeededGenerator (SplitMix64) en dezelfde omzetting naar 0..<1 als Swift's Double.random(in:using:), zodat dezelfde
 // seed dezelfde kleuren geeft als in de app. Getest tegen de Swift-code: tests/parity.test.ts.
 import { angleOfHue, hexFromHSL, hsl, hueAtAngle, hueDistance, normalizedHex, wrap, type ColorWheel } from './color';

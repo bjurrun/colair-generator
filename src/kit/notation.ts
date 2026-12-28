@@ -1,4 +1,4 @@
-// Hoe het kleurvenster een kleur toont en laat typen: Hex, RGB, HSL, CMYK (ColairKit/ColorNotation.swift, S-014).
+// Hoe het kleurvenster een kleur toont en laat typen: Hex, RGB, HSL, CMYK (ColairCore/ColorNotation.swift, S-014).
 import { hexFromHSL, hexFromRGB, hsl, normalizedHex, rgb, round } from './color';
 
 export const NOTATIONS = ['hex', 'rgb', 'hsl', 'cmyk'] as const;
