@@ -9,7 +9,7 @@
 
 The colour palette engine of [Colair](https://colair.app), the palette app for painters on iPhone and Mac, together with the web generator that runs it in a browser. Try it at [colair.app/generator](https://colair.app/generator/).
 
-- **The engine** (`src/kit/`): plain TypeScript, no dependencies, no DOM except for reading pictures. It makes palettes in eight harmonies around colours you lock, gives every colour a name, makes a palette warmer or cooler, finds the colours that shape a photo, builds a palette around one colour, and reads and writes hex, RGB, HSL and CMYK, share links, and swatch files for Procreate and Adobe.
+- **The engine** (`src/kit/`): plain TypeScript, no dependencies, no DOM except for reading pictures. It makes palettes in eight harmonies around colours you lock, gives every colour a name, makes a whole palette lighter, fuller or warmer, finds the colours that shape a photo, builds a palette around one colour, and reads and writes hex, RGB, HSL and CMYK, share links, and swatch files for Procreate and Adobe.
 - **The web generator** (`src/generator/`): the editor of the app in the browser, for desktop and phone. Generate with the space bar, lock with 1 to 8, swipe a colour for lightness and saturation, pick on a colour wheel, start from a picture or a colour, and export a PNG card, a swatch file, the hex codes or a link.
 
 <p align="center">
@@ -63,7 +63,7 @@ Then `import { … } from 'colair-generator/engine'`. The package ships TypeScri
 
 | | |
 |---|---|
-| [docs/ENGINE.md](docs/ENGINE.md) | How the engine works: the painter's wheel, harmonies, the suggestion rule, locking, temperature, names, picture palettes |
+| [docs/ENGINE.md](docs/ENGINE.md) | How the engine works: the painter's wheel, harmonies, the suggestion rule, locking, adjusting a palette, temperature, names, picture palettes |
 | [docs/USING.md](docs/USING.md) | The engine in your own code, and the generator on your own page |
 | [docs/GENERATOR.md](docs/GENERATOR.md) | The web generator: layout on desktop and phone, gestures, keys, texts, files |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Where changes come from, and how to propose one |

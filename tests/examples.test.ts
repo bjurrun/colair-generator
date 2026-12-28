@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   SeededGenerator, defaultSettings, suggest, firstPalette, addColor, startingFrom, closestHarmony, colorName,
-  shiftedPalette, normalizedHex, code, toSearch, fromSearch, makeFile, encode, decode, fileData, EXTENSION, HARMONIES,
+  shiftedPalette, adjustedPalette, adjustment, normalizedHex, code, toSearch, fromSearch, makeFile, encode, decode, fileData, EXTENSION, HARMONIES,
 } from '../src/kit';
 
 describe('README: a palette in five lines', () => {
@@ -42,6 +42,13 @@ describe('docs/USING.md recipes', () => {
     const warmer = shiftedPalette(['#2A3F8C', '#6E8FC9'], [true, false], 2);
     expect(warmer[0]).toBe('#2A3F8C');
     expect(warmer[1]).not.toBe('#6E8FC9');
+  });
+  it('adjusts the whole palette and leaves a locked colour alone', () => {
+    const hexes = ['#2A3F8C', '#6E8FC9', '#E9C24A', '#F3DE97'];
+    const lighter = adjustedPalette(hexes, [true, false, false, false], adjustment(20, -40, 0));
+    expect(lighter[0]).toBe('#2A3F8C');
+    expect(lighter[1]).not.toBe('#6E8FC9');
+    expect(adjustedPalette(hexes, [false, false, false, false], adjustment(0, 0, 0))).toEqual(hexes);
   });
   it('reads and writes notations, links and files', () => {
     expect(normalizedHex('c53')).toBe('#CC5533');

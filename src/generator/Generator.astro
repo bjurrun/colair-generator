@@ -25,13 +25,15 @@ export interface Voorbeeld { src: string; naam: string; breed: number; hoog: num
 interface Props { text: GeneratorText; eerste?: string; voorbeelden?: Voorbeeld[] }
 const { text: m, eerste = 'foto', voorbeelden = [] } = Astro.props;
 const START = ['#2A3F8C', '#6E8FC9', '#E9C24A', '#F3DE97', '#E07A2E'];
+// Aanpassen (S-145): wat, met welk icoon en welke naam, in de volgorde van de knoppen.
+const PROPS: [string, string, string][] = [['light', 'sun', m.palet.licht], ['saturation', 'waterdrop', m.palet.verzadiging], ['temperature', 'temperature', m.palet.temperatuur]];
 ---
 <!-- Telefoon: zoals Palet in de iOS-app (design/website.figcraft, Generator · telefoon vanuit de app). De sitebalk wijkt
-     voor de pil met menu en logo links (Kop.astro) en de werkbalk rechts. De + gaat naar Begin vanuit, onder het palet. -->
+     voor de pil met menu en logo links (Kop.astro) en de werkbalk rechts. De + gaat naar Begin vanuit, onder het palet.
+     De harmonie staat onderin tussen Vorige en Genereer, zoals in de app (Generator · Aanpassen, B, 24 december 2026). -->
 <div class="appbar">
   <div class="glas werkbalk">
     <button data-act="begin" aria-controls="begin" aria-label={m.begin.label}><svg class="ico"><use href="#i-add-linear"/></svg></button>
-    <button data-act="harmonies" aria-haspopup="dialog" aria-label={m.palet.harmonie}><svg class="ico" id="harmonyIconApp"><use href="#i-harmony-analogous"/></svg></button>
     <button data-act="export" aria-label={m.palet.exporteer}><svg class="ico"><use href="#i-export"/></svg></button>
   </div>
 </div>
@@ -45,10 +47,9 @@ const START = ['#2A3F8C', '#6E8FC9', '#E9C24A', '#F3DE97', '#E07A2E'];
         <div class="ed-intro">
           <h1><span class="t-breed">{m.kop.titel}</span><span class="t-smal">{m.palet.titel}</span></h1>
         </div>
-        <!-- Breed: de harmonie bovenin, naast de titel; het menu opent eronder (ontwerp: Generator · Genereer rechtsonder, B). -->
-        <button class="harmony-btn" data-act="harmonies" aria-haspopup="dialog"><svg class="ico" id="harmonyIcon"><use href="#i-harmony-analogous"/></svg><b id="harmonyName">{m.harmonieen.analogous.naam}</b><svg class="ico small"><use href="#i-chevron-down"/></svg></button>
+        <!-- In de kop alleen wat het palet niet verandert: Exporteer. Vorige en de harmonie staan onder de kleuren
+             (ontwerp: Generator · Aanpassen en de plek van de knoppen, B, 24 december 2026). -->
         <div class="tools">
-          <button class="round" data-act="undo" aria-label={m.palet.vorige} title={`${m.palet.vorige} (⌘Z)`}><svg class="ico"><use href="#i-undo"/></svg></button>
           <button class="round" data-act="export" aria-label={m.palet.exporteer} title={m.palet.exporteer}><svg class="ico"><use href="#i-export"/></svg></button>
         </div>
       </div>
@@ -59,22 +60,36 @@ const START = ['#2A3F8C', '#6E8FC9', '#E9C24A', '#F3DE97', '#E07A2E'];
           <ol class="bands" id="bands" aria-label={m.palet.titel}>
             {START.map((hex, i) => <li style={`--c: ${hex}; --on: ${isLight(hex) ? 'rgba(20,20,20,.7)' : 'rgba(255,255,255,.75)'}`}><span class="swatch"><code>{hex}</code></span></li>)}
           </ol>
-          <!-- Telefoon: het aantal kleuren met − en +, zoals de teller in de app en op desktop. -->
-          <!-- Telefoon: daarnaast de temperatuur, − koeler en + warmer, zoals de app (S-112, V4). -->
+          <!-- Telefoon: het aantal kleuren met − en +, en daarnaast Aanpassen (S-145), zoals de app. -->
           <div class="stappers-smal">
             <div class="aantal-smal stepper-ctl" role="group" aria-label={m.palet.aantal}><button data-act="fewer" aria-label="–">–</button><output data-amount>5</output><button data-act="more" aria-label="+">+</button></div>
-            <div class="aantal-smal stepper-ctl" role="group" aria-label={m.palet.temperatuur}><button data-act="cooler" aria-label={m.palet.koeler} title={m.palet.koeler}>–</button><svg class="ico" aria-hidden="true"><use href="#i-temperature"/></svg><button data-act="warmer" aria-label={m.palet.warmer} title={m.palet.warmer}>+</button></div>
+            <button class="round aanpassen" data-act="adjust" aria-controls="aanpassenSmal" aria-expanded="false" aria-label={m.palet.aanpassen}><svg class="ico"><use href="#i-tuning"/></svg></button>
           </div>
-          <!-- Breed: onder de stroken links Aantal kleuren, rechts Genereer als laatste stap. -->
+          <!-- Telefoon: Aanpassen open, in plaats van de teller en de knoppen onderin (zoals de app): drie ronde knoppen,
+               de naam met de waarde, de liniaal (stap 5), het kruisje en het vinkje. Houd de gekozen knop vast voor het origineel. -->
+          <div class="aanpassen-smal" id="aanpassenSmal" hidden>
+            <div class="aan-knoppen" role="radiogroup" aria-label={m.palet.aanpassen}>
+              {PROPS.map(([p, icoon, naam], i) => <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-prop={p} aria-label={naam}><svg class="ico"><use href={`#i-${icoon}`}/></svg></button>)}
+            </div>
+            <p class="aan-label" aria-hidden="true"><b data-prop-naam>{m.palet.licht}</b> <span data-prop-waarde>0</span></p>
+            <input class="liniaal" type="range" min="-100" max="100" step="5" value="0" aria-label={m.palet.licht} data-liniaal>
+            <div class="aan-acties">
+              <button class="round" type="button" data-aan="annuleer" aria-label={m.palet.annuleer} title={m.palet.annuleer}><svg class="ico"><use href="#i-close"/></svg></button>
+              <button class="round inkt" type="button" data-aan="klaar" aria-label={m.palet.klaar} title={m.palet.klaar}><svg class="ico"><use href="#i-check"/></svg></button>
+            </div>
+          </div>
+          <!-- Breed op één regel, in de volgorde van de iPhone en de Mac (P2, S-148, 24 december 2026): links Aantal kleuren
+               en Aanpassen (S-145), rechts Vorige, de harmonie en Genereer als laatste stap. -->
           <div class="ed-voet">
             <div class="amount">
-              <span>{m.palet.aantal}</span>
-              <div class="stepper-ctl"><button data-act="fewer" aria-label="–">–</button><output id="amount" data-amount>5</output><button data-act="more" aria-label="+">+</button></div>
-              <!-- Temperatuur naast Aantal kleuren, zoals de app op de Mac (S-112, V4). -->
-              <span class="na">{m.palet.temperatuur}</span>
-              <div class="stepper-ctl" role="group" aria-label={m.palet.temperatuur}><button data-act="cooler" aria-label={m.palet.koeler} title={m.palet.koeler}>–</button><svg class="ico" aria-hidden="true"><use href="#i-temperature"/></svg><button data-act="warmer" aria-label={m.palet.warmer} title={m.palet.warmer}>+</button></div>
+              <div class="stepper-ctl" role="group" aria-label={m.palet.aantal} title={m.palet.aantal}><button data-act="fewer" aria-label="–">–</button><output id="amount" data-amount>5</output><button data-act="more" aria-label="+">+</button></div>
+              <button class="round aanpassen" data-act="adjust" aria-haspopup="dialog" aria-expanded="false" aria-label={m.palet.aanpassen} title={m.palet.aanpassen}><svg class="ico"><use href="#i-tuning"/></svg></button>
             </div>
-            <button class="pill" data-act="generate" aria-keyshortcuts="Space" title={`${m.palet.genereer} (${m.palet.spatie})`}><svg class="ico"><use href="#i-refresh"/></svg>{m.palet.genereer}<kbd class="toets" aria-hidden="true">{m.palet.spatie}</kbd></button>
+            <div class="voet-rechts">
+              <button class="round" data-act="undo" aria-label={m.palet.vorige} title={`${m.palet.vorige} (⌘Z)`}><svg class="ico"><use href="#i-undo"/></svg></button>
+              <button class="harmony-btn" data-act="harmonies" aria-haspopup="dialog"><svg class="ico" data-harmony-icoon><use href="#i-harmony-analogous"/></svg><b data-harmony-naam>{m.harmonieen.analogous.naam}</b><svg class="ico small"><use href="#i-chevron-down"/></svg></button>
+              <button class="pill" data-act="generate" aria-keyshortcuts="Space" title={`${m.palet.genereer} (${m.palet.spatie})`}><svg class="ico"><use href="#i-refresh"/></svg>{m.palet.genereer}<kbd class="toets" aria-hidden="true">{m.palet.spatie}</kbd></button>
+            </div>
           </div>
         </div>
       </div>
@@ -83,6 +98,7 @@ const START = ['#2A3F8C', '#6E8FC9', '#E9C24A', '#F3DE97', '#E07A2E'];
     <!-- Telefoon: Vorige links en Genereer rechts onderin, zolang de editor in beeld is (zoals in de app). -->
     <div class="fab-rij">
       <button class="glas fab" data-act="undo" aria-label={m.palet.vorige}><svg class="ico"><use href="#i-undo"/></svg></button>
+      <button class="glas harmony-pil" data-act="harmonies" aria-haspopup="dialog" aria-label={m.palet.harmonie}><svg class="ico" data-harmony-icoon><use href="#i-harmony-analogous"/></svg><b data-harmony-naam>{m.harmonieen.analogous.naam}</b><svg class="ico small"><use href="#i-chevron-down"/></svg></button>
       <button class="fab inkt" data-act="generate" aria-label={m.palet.genereer}><svg class="ico"><use href="#i-refresh"/></svg></button>
     </div>
   </section>
@@ -172,6 +188,17 @@ const START = ['#2A3F8C', '#6E8FC9', '#E9C24A', '#F3DE97', '#E07A2E'];
       </button>
     ))}
   </div>
+</dialog>
+
+<!-- Aanpassen breed (S-145), zoals de popover op de Mac: drie schuiven van −100 tot +100 in stappen van 5, hun waarde
+     en Herstel. De kleuren zelf zijn het voorbeeld; ⌥ of Alt ingedrukt toont het origineel. Sluiten is één stap voor Vorige. -->
+<dialog class="sheet" id="dlgAanpassen" aria-label={m.palet.aanpassen}>
+  <div class="aan-rijen">
+    {PROPS.map(([p, icoon, naam]) => (
+      <label class="aan-rij"><svg class="ico" aria-hidden="true"><use href={`#i-${icoon}`}/></svg><span>{naam}</span><input type="range" min="-100" max="100" step="5" value="0" data-schuif={p}><output data-waarde={p}>0</output></label>
+    ))}
+  </div>
+  <div class="aan-voet"><button type="button" class="link-knop" data-aan="herstel">{m.palet.herstel}</button><small>{m.palet.origineel}</small></div>
 </dialog>
 
 <!-- Exporteer: drie groepen met een kop, elke tik doet meteen iets. Afbeelding (PNG) met een voorbeeld van wat je krijgt,

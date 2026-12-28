@@ -70,6 +70,12 @@ span.move::before { content: none; }
 @keyframes grow { from { transform: scaleY(.6); opacity: 0; } }
 
 .ed-voet { display: none; }
+/* Aanpassen (S-145): een ronde knop naast Aantal kleuren, zacht grijs als de teller; open is hij inkt. */
+.round.aanpassen { border: 0; background: var(--line); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.round.aanpassen[aria-expanded="true"], .round.inkt { background: var(--ink); color: var(--paper); }
+.aanpassen-smal[hidden] { display: none; }
+.link-knop { padding: 0; border: 0; background: none; color: var(--ink); font: 600 15px var(--font-sans); cursor: pointer; }
+.link-knop:disabled { opacity: .35; cursor: default; }
 .harmony-btn { display: none; align-items: center; gap: var(--s-2); min-height: var(--tap); padding: 0; border: 0; background: none; color: var(--ink); font: 600 17px var(--font-sans); cursor: pointer; }
 .hint { text-align: center; color: var(--ink-2); opacity: .85; font-size: var(--fs-small); line-height: 1.45; margin-top: var(--s-4); }
 
@@ -239,17 +245,28 @@ span.move::before { content: none; }
   .appbar, .fab-rij, .stappers-smal, .t-smal { display: none; }
   .bands { --vast: 330px; --gap: 10px; }
   .swatch { height: clamp(34px, calc((100svh - var(--vast)) / var(--n, 5) - var(--gap)), 76px); border-radius: var(--r-lg); }
-  /* Onder de stroken: Aantal kleuren links, Genereer rechts (ontwerp: Generator · Genereer rechtsonder, B, 18 november 2026). */
+  /* Onder de stroken op één regel, in de volgorde van de iPhone en de Mac: links Aantal kleuren en Aanpassen, rechts
+     Vorige, de harmonie en Genereer (P2, S-148, 24 december 2026). */
   .ed-voet { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); margin-top: var(--s-5); }
-  .ed-voet .pill { min-height: 44px; }
-  /* De harmonie in de kop, naast de titel: even hoog als de werkbalk ernaast. */
-  .harmony-btn { display: inline-flex; flex: 0 1 auto; min-width: 0; min-height: var(--bar-button); margin-right: auto; padding: 0 var(--s-4) 0 var(--s-3); gap: var(--s-2); border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); font-size: var(--fs-body); }
+  .ed-voet .pill { min-height: 44px; flex-shrink: 0; }
+  .voet-rechts { display: flex; align-items: center; justify-content: flex-end; gap: var(--s-3); min-width: 0; flex: 0 1 auto; }
+  .ed-voet .round { width: 44px; height: 44px; }
+  /* De harmonie onder de kleuren, tussen Vorige en Genereer: even hoog als de knoppen ernaast. */
+  .harmony-btn { display: inline-flex; flex: 0 1 auto; min-width: 0; min-height: 44px; padding: 0 var(--s-4) 0 var(--s-3); gap: var(--s-2); border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); font-size: var(--fs-body); }
   .harmony-btn:hover { border-color: color-mix(in srgb, var(--ink) 25%, transparent); }
   .harmony-btn .ico.small { margin-left: var(--s-2); }
   .harmony-btn b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .harmony-btn .ico, .tools, .ed-intro { flex-shrink: 0; }
-  .ed-voet .amount { display: flex; align-items: center; gap: var(--s-4); font-weight: 500; white-space: nowrap; }
-  .ed-voet .amount .na { margin-left: var(--s-4); }
+  .ed-voet .amount { display: flex; align-items: center; gap: var(--s-3); flex-shrink: 0; }
+  .ed-voet .stepper-ctl button { height: 44px; }
+  /* Aanpassen breed: een popover boven de knop, zoals op de Mac, met drie schuiven, hun waarde en Herstel. */
+  #dlgAanpassen.pop { width: 420px; padding: var(--s-2) var(--s-5) var(--s-4); }
+  .aan-rij { display: grid; grid-template-columns: 24px 1fr 150px 48px; align-items: center; gap: var(--s-3); min-height: 60px; }
+  .aan-rij .ico { width: 22px; height: 22px; }
+  .aan-rij input { width: 100%; accent-color: var(--ink); cursor: pointer; }
+  .aan-rij output { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+  .aan-voet { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); margin-top: var(--s-2); padding-top: var(--s-4); border-top: 1px solid var(--line); }
+  .aan-voet small { font-size: 13px; color: var(--ink-2); text-align: right; }
   /* Het harmoniemenu: een menu bij de knop, zonder kop (een keuze sluit het). */
   #dlgHarmonie.pop { width: 360px; padding: var(--s-2); }
   #dlgHarmonie.pop .sheet-head { display: none; }
@@ -302,6 +319,35 @@ span.move::before { content: none; }
   .aantal-smal { display: flex; width: max-content; }
   .aantal-smal button { width: 48px; height: 40px; font-size: 20px; }
   .aantal-smal output { min-width: 28px; font-size: 17px; }
+  .stappers-smal .round.aanpassen { width: 40px; height: 40px; }
+  /* Aanpassen open: de teller en de knoppen onderin wijken voor het paneel van de iPhone (S-145). De stroken zijn het
+     voorbeeld en reageren dan niet op tikken. */
+  .aanpassen-open .stappers-smal, .aanpassen-open .fab-rij { display: none; }
+  .aanpassen-open .bands { pointer-events: none; }
+  .aanpassen-smal { display: grid; justify-items: center; gap: var(--s-2); margin-top: var(--s-4); }
+  .aan-knoppen { display: flex; gap: var(--s-5); }
+  .aan-knoppen button { position: relative; width: 56px; height: 56px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--line); color: var(--ink); cursor: pointer; touch-action: none; }
+  .aan-knoppen button[aria-checked="true"] { background: var(--ink); color: var(--paper); }
+  .aan-knoppen .ico { width: 22px; height: 22px; }
+  /* De ring om een aangepaste knop: hoe vol, is hoeveel (zoals de app). */
+  .aan-knoppen .aangepast::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; background: conic-gradient(var(--ink) calc(var(--v, 0) * 360deg), transparent 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px)); }
+  .aan-label { margin-top: var(--s-2); font: 600 14px var(--font-sans); }
+  .aan-label span { color: var(--ink-2); font-weight: 400; font-variant-numeric: tabular-nums; }
+  /* De liniaal: een tik per stap van 5, langer op elke 25, en de knop als streep in het midden van je vinger. */
+  .liniaal { -webkit-appearance: none; appearance: none; width: min(300px, 100%); height: 40px; margin: 0; background:
+    repeating-linear-gradient(90deg, var(--ink-2) 0 1.5px, transparent 1.5px calc(100% / 8)) center / 100% 20px no-repeat,
+    repeating-linear-gradient(90deg, var(--ink-2) 0 1px, transparent 1px calc(100% / 40)) center / 100% 10px no-repeat; opacity: .9; cursor: pointer; touch-action: pan-y; }
+  .liniaal::-webkit-slider-thumb { -webkit-appearance: none; width: 3px; height: 32px; border-radius: 2px; background: var(--ink); }
+  .liniaal::-moz-range-thumb { width: 3px; height: 32px; border: 0; border-radius: 2px; background: var(--ink); }
+  .liniaal::-moz-range-track { background: transparent; }
+  .aan-acties { display: flex; justify-content: space-between; width: 100%; margin-top: var(--s-2); }
+  .aan-acties .round { width: 48px; height: 48px; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .aan-acties .round:not(.inkt) { background: var(--line); }
+  /* De harmonie onderin tussen Vorige en Genereer, zoals de app; een lange naam kort in. */
+  .harmony-pil { pointer-events: auto; display: inline-flex; align-items: center; gap: var(--s-2); min-width: 0; max-width: calc(100% - 2 * 60px - 2 * var(--s-3)); height: 48px; align-self: center; padding: 0 var(--s-4) 0 var(--s-3); border-radius: var(--r-pill); font: 600 var(--fs-body) var(--font-sans); cursor: pointer; }
+  .harmony-pil b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .harmony-pil .ico { width: 22px; height: 22px; flex: none; }
+  .harmony-pil .ico.small { width: 16px; height: 16px; opacity: .6; }
   /* Vorige en Genereer: zweven onderin zolang de editor in beeld is. */
   .fab-rij { position: sticky; z-index: 5; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--s-6)); display: flex; justify-content: space-between; margin-top: var(--s-4); pointer-events: none; }
   .fab { pointer-events: auto; width: 60px; height: 60px; display: grid; place-items: center; border-radius: 50%; cursor: pointer; }
@@ -325,3 +371,9 @@ span.move::before { content: none; }
   .ed-intro h1 { font-size: 28px; }
 }
 @media (prefers-reduced-motion: reduce) { .sheet[open], .bands li.new .swatch, .lock.shake, .scale { animation: none; } .swatch { transition: none; } }
+
+/* Breed maar krap (861–1180): het toetskapje op Genereer wijkt, zodat de harmonie onder de kleuren haar naam houdt
+   (Análoga + acento in het Spaans). De spatiebalk blijft werken. */
+@media (min-width: 861px) and (max-width: 1180px) {
+  .ed-voet .pill .toets { display: none; }
+}

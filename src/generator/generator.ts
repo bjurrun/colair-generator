@@ -11,7 +11,7 @@ import { EXTENSION, fileData, type FileFormat } from '../kit/swatchFiles';
 import { recount, Sampler, smallPixels, type Pixel, type Sample } from '../kit/imageColors';
 import { fromSearch, toSearch } from '../kit/link';
 import { colorName } from '../kit/colorNames';
-import { shiftedPalette } from '../kit/colorTemperature';
+import { ADJUST_PROPERTIES, adjustedPalette, clampedAdjust, isZeroAdjustment, ZERO_ADJUSTMENT, type AdjustProperty, type PaletteAdjustment } from '../kit/paletteAdjust';
 import { esc } from './html';
 import { tekstOp } from './opkleur';
 import { arrows, moved } from './reorder';
@@ -66,10 +66,6 @@ function chooseHarmony(h: Harmony) {
   next.hexes = suggest(next.hexes.map((hex, i) => ({ hex, isLocked: next.locked[i] })), defaultSettings(h), rng).hexes;
   commit(next);
 }
-/** Het hele palet een stap koeler (−1) of warmer (+1), met de regel van de app (S-112); één stap voor Vorige. */
-function temperature(steps: number) {
-  commit({ ...clone(state), hexes: shiftedPalette(state.hexes, state.locked, steps) });
-}
 function add() {
   if (state.hexes.length >= 8) return toast(T.palet.vol);
   const next = clone(state);
@@ -123,14 +119,15 @@ function render() {
   // Twee tellers (telefoon onder de stroken, desktop naast de harmonie) tonen hetzelfde.
   $$('[data-amount]').forEach((o) => (o.textContent = String(n)));
   $$<HTMLButtonElement>('[data-act="more"]').forEach((b) => (b.disabled = n >= 8));
-  // Alles vast: de temperatuur kan niets veranderen, zoals in de app (TemperatureStepper, isFullyLocked).
-  $$<HTMLButtonElement>('[data-act="cooler"], [data-act="warmer"]').forEach((b) => (b.disabled = state.locked.every(Boolean)));
+  // Alles vast: Aanpassen kan niets veranderen, zoals in de app (de knop is dan uit, S-145).
+  $$<HTMLButtonElement>('[data-act="adjust"]').forEach((b) => (b.disabled = state.locked.every(Boolean)));
   $$<HTMLButtonElement>('[data-act="fewer"]').forEach((b) => (b.disabled = n <= 2));
   $$<HTMLButtonElement>('[data-act="undo"]').forEach((b) => (b.disabled = !undoStack.length));
   const h = T.harmonieen[state.harmony];
-  $('#harmonyName').textContent = h.naam;
-  $('.harmony-btn').title = h.naam; // breed kan de naam inkorten (maak.css); bij hover staat hij heel
-  $$('#harmonyIcon use, #harmonyIconApp use').forEach((u) => u.setAttribute('href', `#i-${harmonyIcon[state.harmony]}`));
+  // Breed en op de telefoon dezelfde knop: de naam kan inkorten (generator.css); bij hover staat hij heel.
+  $$('[data-harmony-naam]').forEach((b) => (b.textContent = h.naam));
+  $$('.harmony-btn, .harmony-pil').forEach((b) => (b.title = h.naam));
+  $$('[data-harmony-icoon] use').forEach((u) => u.setAttribute('href', `#i-${harmonyIcon[state.harmony]}`));
   $$('[data-harmony]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.harmony === state.harmony && state.source === 'harmony')));
   inAdres();
 }
@@ -433,15 +430,15 @@ function openColor(i: number) {
 /** Een sheet; breed met een anker als popover. 'onder' (standaard) staat rechts onder het anker, 'boven' opent
  *  links uitgelijnd erboven, zoals het harmoniemenu boven zijn knop (dat zou onder de rand van de editor vallen). */
 // plek: 'onder' rechts onder een knop in de werkbalk, 'links' eronder en links uitgelijnd (de harmonie in de kop),
-// 'boven' erboven als dat past.
-function openSheet(d: HTMLDialogElement, anchor?: HTMLElement, plek: 'onder' | 'links' | 'boven' = 'onder') {
+// 'boven' erboven als dat past, 'midden' erboven en in het midden (Aanpassen, zoals de popover op de Mac).
+function openSheet(d: HTMLDialogElement, anchor?: HTMLElement, plek: 'onder' | 'links' | 'boven' | 'midden' = 'onder') {
   d.classList.toggle('pop', !!anchor && wide.matches);
   d.style.left = d.style.top = '';
   d.showModal();
   if (anchor && wide.matches) {
     const r = anchor.getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight;
-    const left = plek === 'onder' ? r.right - w - 72 : r.left;
-    const top = plek === 'boven' && r.top - h - 8 >= 16 ? r.top - h - 8 : r.bottom + 8;
+    const left = plek === 'onder' ? r.right - w - 72 : plek === 'midden' ? r.left + r.width / 2 - w / 2 : r.left;
+    const top = (plek === 'boven' || plek === 'midden') && r.top - h - 8 >= 16 ? r.top - h - 8 : r.bottom + 8;
     d.style.left = `${Math.max(16, Math.min(innerWidth - w - 16, left))}px`;
     d.style.top = `${Math.max(16, Math.min(innerHeight - h - 16, top))}px`;
   }
@@ -458,16 +455,121 @@ document.addEventListener('click', (e) => {
   if (dlgHarmonie.open) dlgHarmonie.close();
 });
 
+// ---------- Aanpassen (S-145): het hele palet lichter, voller of warmer, zoals Foto's ----------
+// Breed een popover met drie schuiven (zoals de Mac), op de telefoon het paneel van de iPhone onder de kleuren. De
+// kleuren zelf zijn het voorbeeld; vastgezette kleuren blijven staan (PaletteAdjust). Klaar of sluiten is één stap
+// voor Vorige; Annuleer zet alles terug zonder stap. ⌥ of Alt (breed) of de gekozen knop vasthouden (telefoon) toont
+// het origineel.
+const dlgAanpassen = $<HTMLDialogElement>('#dlgAanpassen');
+const smalPaneel = $('#aanpassenSmal');
+let adjustBase: State | null = null;
+let adjustNow: PaletteAdjustment = { ...ZERO_ADJUSTMENT };
+let adjustProp: AdjustProperty = 'light';
+const signed = (v: number) => (v > 0 ? `+${v}` : String(v));
+const propName = (p: AdjustProperty) => ({ light: T.palet.licht, saturation: T.palet.verzadiging, temperature: T.palet.temperatuur })[p];
+/** De kleuren met de aanpassing van nu, of het origineel; zonder nieuwe stap en zonder de stroken opnieuw te bouwen. */
+function previewAdjust(original = false) {
+  if (!adjustBase) return;
+  state.hexes = original ? [...adjustBase.hexes] : adjustedPalette(adjustBase.hexes, adjustBase.locked, adjustNow);
+  state.hexes.forEach((_, i) => paintBand(i));
+}
+function paintAdjust() {
+  for (const p of ADJUST_PROPERTIES) {
+    const v = adjustNow[p];
+    $$<HTMLInputElement>(`[data-schuif="${p}"]`).forEach((r) => {
+      r.value = String(v); r.style.setProperty('--v', String(v / 100)); r.setAttribute('aria-valuetext', `${propName(p)} ${signed(v)}`);
+    });
+    $$(`[data-waarde="${p}"]`).forEach((o) => (o.textContent = signed(v)));
+    // De ring om een aangepaste knop laat zien hoeveel (telefoon).
+    const b = $<HTMLElement>(`.aan-knoppen [data-prop="${p}"]`);
+    b.style.setProperty('--v', String(Math.abs(v) / 100)); b.classList.toggle('aangepast', v !== 0);
+    b.setAttribute('aria-checked', String(p === adjustProp)); b.setAttribute('aria-label', `${propName(p)} ${signed(v)}`);
+  }
+  $('[data-prop-naam]').textContent = propName(adjustProp);
+  $('[data-prop-waarde]').textContent = signed(adjustNow[adjustProp]);
+  const liniaal = $<HTMLInputElement>('[data-liniaal]');
+  liniaal.value = String(adjustNow[adjustProp]); liniaal.setAttribute('aria-label', propName(adjustProp));
+  liniaal.setAttribute('aria-valuetext', `${propName(adjustProp)} ${signed(adjustNow[adjustProp])}`);
+  $$<HTMLButtonElement>('[data-aan="herstel"]').forEach((b) => (b.disabled = isZeroAdjustment(adjustNow)));
+}
+function setAdjust(p: AdjustProperty, value: number) {
+  adjustNow = { ...adjustNow, [p]: clampedAdjust(value) };
+  paintAdjust(); previewAdjust();
+}
+function openAdjust() {
+  if (state.locked.every(Boolean)) return;
+  adjustBase = clone(state); adjustNow = { ...ZERO_ADJUSTMENT }; adjustProp = 'light';
+  paintAdjust();
+  $$('[data-act="adjust"]').forEach((b) => b.setAttribute('aria-expanded', 'true'));
+  // Breed boven Aantal kleuren en Aanpassen, links uitgelijnd zoals de knoppen (P2: die staan links op de regel).
+  if (wide.matches) openSheet(dlgAanpassen, $<HTMLElement>('.ed-voet .amount'), 'boven');
+  else {
+    smalPaneel.hidden = false; $('#editor').classList.add('aanpassen-open');
+    $<HTMLElement>('.aan-knoppen [aria-checked="true"]').focus();
+  }
+}
+/** Klaar: één stap voor Vorige, of niets als er niets veranderde. Annuleer: het origineel terug, zonder stap. */
+function closeAdjust(keep: boolean) {
+  if (!adjustBase) return;
+  const base = adjustBase; adjustBase = null;
+  const smal = !smalPaneel.hidden;
+  smalPaneel.hidden = true; $('#editor').classList.remove('aanpassen-open');
+  $$('[data-act="adjust"]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+  if (dlgAanpassen.open) dlgAanpassen.close();
+  state = base;
+  if (keep) commit({ ...clone(base), hexes: adjustedPalette(base.hexes, base.locked, adjustNow) }, base);
+  else render();
+  if (smal) $<HTMLElement>('.stappers-smal [data-act="adjust"]').focus({ preventScroll: true });
+}
+// Breed: de schuiven; sluiten (Esc, klik ernaast) houdt wat je ziet, zoals de popover op de Mac.
+dlgAanpassen.addEventListener('input', (e) => {
+  const r = (e.target as HTMLElement).closest<HTMLInputElement>('[data-schuif]');
+  if (r) setAdjust(r.dataset.schuif as AdjustProperty, Number(r.value));
+});
+dlgAanpassen.addEventListener('close', () => closeAdjust(true));
+dlgAanpassen.addEventListener('keydown', (e) => { if (e.key === 'Alt') { e.preventDefault(); previewAdjust(true); } });
+dlgAanpassen.addEventListener('keyup', (e) => { if (e.key === 'Alt') previewAdjust(); });
+dlgAanpassen.addEventListener('pointermove', (e) => previewAdjust(e.altKey));
+// Telefoon: een knop kiest wat de liniaal verandert; de gekozen knop vasthouden toont het origineel.
+smalPaneel.addEventListener('click', (e) => {
+  const el = e.target as HTMLElement;
+  const b = el.closest<HTMLElement>('[data-prop]');
+  if (b) { adjustProp = b.dataset.prop as AdjustProperty; paintAdjust(); return; }
+  const a = el.closest<HTMLElement>('[data-aan]')?.dataset.aan;
+  if (a === 'klaar') closeAdjust(true);
+  else if (a === 'annuleer') closeAdjust(false);
+});
+smalPaneel.addEventListener('pointerdown', (e) => {
+  const b = (e.target as HTMLElement).closest<HTMLElement>('[data-prop]');
+  if (b && b.dataset.prop === adjustProp) previewAdjust(true);
+});
+for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) smalPaneel.addEventListener(ev, () => previewAdjust());
+$<HTMLInputElement>('[data-liniaal]').addEventListener('input', (e) => setAdjust(adjustProp, Number((e.target as HTMLInputElement).value)));
+// Pijltjes in de knoppen, zoals een radiogroep; Esc is Annuleer.
+smalPaneel.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { e.preventDefault(); closeAdjust(false); return; }
+  const b = (e.target as HTMLElement).closest<HTMLElement>('[data-prop]');
+  if (!b || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  e.preventDefault();
+  const i = (ADJUST_PROPERTIES.indexOf(b.dataset.prop as AdjustProperty) + (e.key === 'ArrowRight' ? 1 : 2)) % 3;
+  adjustProp = ADJUST_PROPERTIES[i]; paintAdjust(); $<HTMLElement>(`.aan-knoppen [data-prop="${adjustProp}"]`).focus();
+});
+$$('[data-aan="herstel"]').forEach((b) => b.addEventListener('click', () => { adjustNow = { ...ZERO_ADJUSTMENT }; paintAdjust(); previewAdjust(); }));
+// Van smal naar breed (of terug) met het paneel open: houd wat je ziet.
+wide.addEventListener('change', () => { if (adjustBase && !dlgAanpassen.open) closeAdjust(true); });
+
 // ---------- Knoppen ----------
 document.addEventListener('click', (e) => {
   const a = (e.target as HTMLElement).closest<HTMLElement>('[data-act]')?.dataset.act;
+  // Een andere knop terwijl Aanpassen open is: eerst bewaren wat je ziet, als eigen stap.
+  if (a && adjustBase && a !== 'adjust') closeAdjust(true);
   if (a === 'generate') { generate(); meet('genereer'); }
   else if (a === 'undo') undo();
   else if (a === 'add' || a === 'more') add();
   else if (a === 'fewer') remove(state.hexes.length - 1);
-  else if (a === 'cooler') temperature(-1);
-  else if (a === 'warmer') temperature(1);
-  else if (a === 'harmonies') openSheet(dlgHarmonie, $<HTMLElement>('.harmony-btn'), 'links');
+  else if (a === 'adjust') openAdjust();
+  // Breed opent het harmoniemenu boven zijn knop onder de kleuren; op de telefoon als blad van onderen.
+  else if (a === 'harmonies') openSheet(dlgHarmonie, $<HTMLElement>('.harmony-btn'), 'boven');
   else if (a === 'export') openExport();
   else if (a === 'kies-foto') $<HTMLInputElement>('#photoInput').click();
   // De + in de werkbalk (telefoon): naar Begin vanuit, onder het palet.
@@ -478,7 +580,7 @@ function naarPalet() {
   if (!duo.matches) $('#editor').scrollIntoView({ behavior: reduce() ? 'auto' : 'smooth', block: 'start' });
 }
 addEventListener('keydown', (e) => {
-  if ($$<HTMLDialogElement>('dialog').some((d) => d.open) || (e.target as HTMLElement).closest('input, select, textarea')) return;
+  if (adjustBase || $$<HTMLDialogElement>('dialog').some((d) => d.open) || (e.target as HTMLElement).closest('input, select, textarea')) return;
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); }
   else if (e.key === ' ' && !(e.target as HTMLElement).closest('button, a')) { e.preventDefault(); generate(); }
   // 1 tot en met 8: die kleur vast of los, zoals het slot. Niet met ⌘: ⌘1 wisselt van tabblad.

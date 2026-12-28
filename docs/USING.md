@@ -63,11 +63,12 @@ p.startIndex; // where '#C8553D' is
 ### Describe and adjust
 
 ```ts
-import { colorName, closestHarmony, shiftedPalette, isLight } from 'colair-generator/engine';
+import { colorName, closestHarmony, adjustedPalette, adjustment, shiftedPalette, isLight } from 'colair-generator/engine';
 
 colorName('#C8553D');                                  // a name from Colair's list
 closestHarmony(['#2A3F8C', '#E9C24A', '#E07A2E']);     // e.g. 'complementary'
-shiftedPalette(hexes, [true, false, false, false], 1); // one step warmer; -1 is cooler; locked colours stay
+adjustedPalette(hexes, [true, false, false, false], adjustment(20, -40, 0)); // lighter and greyer; locked colours stay
+shiftedPalette(hexes, [true, false, false, false], 1); // one step warmer; -1 is cooler
 isLight('#F3DE97');                                    // true: put dark text on it
 ```
 

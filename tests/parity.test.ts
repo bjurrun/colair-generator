@@ -11,6 +11,7 @@ import { cluster, pixelsOf, recount, Sampler, wheelOrder, type Sample } from '..
 import { encode, decode, makeFile } from '../src/kit/paletteFile';
 import { ALL, colorName } from '../src/kit/colorNames';
 import { shifted, shiftedPalette } from '../src/kit/colorTemperature';
+import { adjusted, adjustedPalette, adjustment, clampedAdjust, maxChroma } from '../src/kit/paletteAdjust';
 import { ase, crc32, fileData, procreate, procreateJSON, shortest, EXTENSION, FORMATS } from '../src/kit/swatchFiles';
 
 const close = (a: number, b: number, eps = 1e-9) => expect(Math.abs(a - b)).toBeLessThan(eps);
@@ -175,6 +176,24 @@ describe('warmer en koeler (S-112)', () => {
   });
   it('laat vastgezette kleuren staan, zoals de app', () => {
     for (const p of fx.temperaturePalette as any[]) expect(shiftedPalette(['#C8553D', '#2A3F8C', '#808080', '#E9C24A', '#FFFFFF'], [false, true, false, false], p.by)).toEqual(p.hexes);
+  });
+});
+
+describe('Aanpassen (S-145)', () => {
+  it('maakt elke kleur even licht, vol en warm als de app', () => {
+    for (const c of fx.adjust as any[]) for (const k of c.cases) expect(adjusted(c.hex, adjustment(...(k.by as [number, number, number]))), `${c.hex} ${k.by}`).toBe(k.hex);
+  });
+  it('laat vastgezette kleuren staan, zoals de app', () => {
+    for (const p of fx.adjustPalette as any[]) expect(adjustedPalette(['#C8553D', '#2A3F8C', '#808080', '#E9C24A', '#FFFFFF'], [false, true, false, false], adjustment(...(p.by as [number, number, number])))).toEqual(p.hexes);
+  });
+  it('legt een waarde op een stap van 5, binnen −100 en +100', () => {
+    for (const c of fx.adjustClamp as any[]) expect(clampedAdjust(c.in), String(c.in)).toBe(c.out);
+  });
+  it('vindt dezelfde grootste chroma in sRGB', () => {
+    for (const c of fx.maxChroma as any[]) expect(maxChroma(c.l, c.hue)).toBeCloseTo(c.max, 12);
+  });
+  it('geeft bij 0 precies het origineel terug', () => {
+    for (const c of fx.adjust as any[]) expect(adjusted(c.hex, adjustment())).toBe(c.hex);
   });
 });
 

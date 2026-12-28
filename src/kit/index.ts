@@ -4,6 +4,7 @@ export * from './color';
 export * from './harmony';
 export * from './engine';
 export * from './colorTemperature';
+export * from './paletteAdjust';
 export * from './colorNames';
 export * from './imageColors';
 export * from './notation';

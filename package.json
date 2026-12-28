@@ -1,7 +1,7 @@
 {
   "name": "colair-generator",
   "version": "1.0.0",
-  "description": "The colour palette engine and web generator of the Colair app: harmonies, locking, warmer and cooler, colour names, palettes from a picture or a colour, and exports for Procreate and Adobe.",
+  "description": "The colour palette engine and web generator of the Colair app: harmonies, locking, adjusting lightness, saturation and temperature, colour names, palettes from a picture or a colour, and exports for Procreate and Adobe.",
   "license": "MIT",
   "type": "module",
   "repository": {

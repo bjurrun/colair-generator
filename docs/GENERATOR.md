@@ -14,8 +14,8 @@
 
 The generator is built phone first and follows the app.
 
-- **Phone** (up to 860 px): like Palette in the iOS app. The colours fill the screen above the fold, with a floating glass toolbar (Start from, Harmony, Export) at the top right, and Undo and Generate as round buttons at the bottom while the editor is in view. The number of colours and the temperature sit under the colours as − and + steppers. Start from follows below the palette.
-- **Desktop** (861 px and up): like Palette in the Mac app. The harmony is one button in the header next to the title, Undo and Export on the right, and the number of colours, the temperature and Generate in a row below the colours.
+- **Phone** (up to 860 px): like Palette in the iOS app. The colours fill the screen above the fold, with a floating glass toolbar (Start from, Export) at the top right, and Undo and Generate as round buttons at the bottom while the editor is in view. Under the colours sit the number of colours as a − and + stepper and the round button Adjust; Undo, the harmony and Generate float at the bottom while the editor is in view. Adjust opens the panel of the iPhone in their place: Light, Saturation and Temperature as round buttons, a ruler, and Cancel and Done. Start from follows below the palette.
+- **Desktop** (861 px and up): like Palette in the Mac app. Export sits in the header. Below the colours, on one row in the order of the iPhone and Mac apps: the number of colours and Adjust on the left; Undo, the harmony and Generate on the right. Adjust opens a popover with a slider for Light, Saturation and Temperature, like the Mac.
 - **Wide** (1100 px and up): Start from sits next to the editor, just as tall, in its own column.
 
 The colours always share the height that is left, so the whole editor stays in view with two colours or eight. Light and dark follow the system (`prefers-color-scheme`).
@@ -31,10 +31,10 @@ The colours always share the height that is left, so the whole editor stays in v
 | Move a colour up or down | The arrows on hover, or ⌥↑ ⌥↓ | |
 | Pick a colour exactly | Click it: the wheel, with Hex, RGB, HSL and CMYK | Tap it |
 | Undo | ⌘Z or Ctrl+Z, or Undo | Undo |
-| Warmer or cooler | The temperature − and + | The same |
+| Lighter, fuller or warmer, the whole palette | Adjust: a slider each; hold ⌥ or Alt for the original; Reset | Adjust: a button each and the ruler; hold the chosen button for the original; Done or Cancel |
 | More or fewer colours (2 to 8) | Number of colours − and + | The same |
 
-A locked colour shakes when you try to change it. Every change is one step for Undo (up to 80).
+A locked colour shakes when you try to change it, and Adjust leaves it as it is. Every change is one step for Undo (up to 80); a round of Adjust is one step.
 
 **Start from** has two tabs:
 

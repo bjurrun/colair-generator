@@ -9,6 +9,7 @@ Colours go in and out as hex strings: `'#C8553D'`. Everything that accepts a col
 | `color.ts` | Hex, RGB, HSL, HSV, OKLab; lightness and saturation; light or dark; the painter's wheel |
 | `harmony.ts` | The eight harmonies and the harmony that fits a set of colours |
 | `engine.ts` | The suggestion engine: free colours around locked ones; adding a colour; a palette from one colour; the seeded random generator |
+| `paletteAdjust.ts` | A whole palette lighter or darker, fuller or greyer, warmer or cooler, from −100 to +100 |
 | `colorTemperature.ts` | A colour or palette a step warmer or cooler |
 | `colorNames.ts` | A name for every colour |
 | `imageColors.ts` | The colours that shape a picture, and the colour under a point |
@@ -61,6 +62,16 @@ Built on `suggest`:
 ### Randomness
 
 The engine never calls `Math.random()`. It takes a `Random`, anything with `next(): bigint` that returns 64 random bits. `SeededGenerator(seed)` is SplitMix64, the same generator as the app, and `unit(rng)` turns its bits into a number in [0, 1) exactly as Swift's `Double.random(in:using:)` does. Same seed, same palette, on every platform. `randomGenerator()` gives a SeededGenerator with a seed from `crypto.getRandomValues`.
+
+## Adjusting a palette
+
+`adjustedPalette(hexes, locked, adjustment(light, saturation, temperature))` changes every colour that is not locked, like Adjust in Photos. Each value runs from −100 to +100 in steps of 5 (`clampedAdjust` rounds and clamps), and 0 gives the colour back unchanged. It works in OKLCH and keeps the hue:
+
+- **Light** moves the lightness part of the way to white (+) or black (−): at +100 it goes 60% (`REACH`) of the way.
+- **Saturation** moves the chroma part of the way to the most this hue can have at this lightness in sRGB (`maxChroma`), or to grey: again at most 60%.
+- **Temperature** is the steps of `shifted` below: 20 per step (`TEMPERATURE_PER_STEP`), so +100 is five steps warmer, with a mix for the part of a step that is left.
+
+Light comes first, then saturation, then temperature. `adjusted(hex, a)` does one colour.
 
 ## Warmer and cooler
 
